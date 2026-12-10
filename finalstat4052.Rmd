@@ -1,0 +1,27 @@
+---
+title: "Stat4052finalproject"
+output: html_document
+date: "2026-11-30"
+---
+
+```{r}
+library(mgcv)
+readfile = read.csv("tip.csv")
+
+readfile$sex    = as.factor(readfile$sex)
+readfile$smoker = as.factor(readfile$smoker)
+readfile$day    = as.factor(readfile$day)
+readfile$time   = as.factor(readfile$time)
+readfile$tip_percent = readfile$tip / readfile$total_bill
+readfile 
+
+mod_lm = gam(tip ~ sex + smoker + day + time + size, data = readfile)
+summary(mod_lm)
+plot(mod_lm, all.terms = TRUE, pages = 1)
+
+
+mod_lm2 = gam(tip_percent ~ sex + smoker + day + time + size, data = readfile)
+summary(mod_lm2)
+plot(mod_lm2, all.terms = TRUE, pages = 1)
+```
+
