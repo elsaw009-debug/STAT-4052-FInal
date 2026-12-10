@@ -1,0 +1,103 @@
+---
+title: "Multiple Linear Regression"
+author: "Emma"
+date: "2026-12-07"
+output: html_document
+---
+
+```{r}
+tips=read.csv("/Users/fengliwen/Desktop/tip.csv")
+head(tips)
+summary(tips)
+colSums(is.na(tips))
+tips$tip_percent= tips$tip / tips$total_bill
+summary(tips$tip_percent)
+tips$sex= as.factor(tips$sex)
+tips$smoker= as.factor(tips$smoker)
+tips$day= as.factor(tips$day)
+tips$time= as.factor(tips$time)
+str(tips)
+summary(tips)
+set.seed(5533)
+
+n = nrow(tips)
+trainIndex = sample(1:n, size = floor(0.8*n))
+
+train = tips[trainIndex, ]
+test= tips[-trainIndex, ]
+
+dim(train)
+dim(test)
+mlr_model=lm(tip_percent ~ total_bill + size +
+                  sex + smoker + day + time,
+                data = train)
+
+summary(mlr_model)
+par(mfrow = c(2, 2))
+plot(mlr_model)
+par(mfrow = c(1, 1))
+tips[173, ]
+mlr_pred=predict(mlr_model, newdata = test)
+mlr_rmse=sqrt(mean((test$tip_percent - mlr_pred)^2))
+mlr_rmse
+mlr_mae=mean(abs(test$tip_percent - mlr_pred))
+mlr_mae
+mlr_log=lm(log(tip_percent) ~ total_bill + size +
+                sex + smoker + day + time,
+              data = train)
+
+summary(mlr_log)
+par(mfrow = c(2, 2))
+plot(mlr_log)
+par(mfrow = c(1, 1))
+# 5-fold cv
+set.seed(5533)
+
+K = 5
+folds =sample(rep(1:K, length.out = nrow(train)))
+
+cv_mse_original <- numeric(K)
+cv_mse_log <- numeric(K)
+
+for (k in 1:K) {
+  
+  cv_train <- train[folds != k, ]
+  cv_valid <- train[folds == k, ]
+  
+  # Original model
+  model1 <- lm(tip_percent ~ total_bill + size +
+                 sex + smoker + day + time,
+               data = cv_train)
+  
+  pred1 <- predict(model1, newdata = cv_valid)
+  
+  # Log-transformed model
+  model2 <- lm(log(tip_percent) ~ total_bill + size +
+                 sex + smoker + day + time,
+               data = cv_train)
+  
+  pred2 <- exp(predict(model2, newdata = cv_valid)) *
+    mean(exp(residuals(model2)))
+  
+  # Calculate validation MSE
+  cv_mse_original[k] <- mean((cv_valid$tip_percent - pred1)^2)
+  cv_mse_log[k] <- mean((cv_valid$tip_percent - pred2)^2)
+}
+
+sqrt(mean(cv_mse_original))
+sqrt(mean(cv_mse_log))
+# Predict on the original scale
+mlr_log_pred <- exp(predict(mlr_log, newdata = test)) *
+  mean(exp(residuals(mlr_log)))
+
+# Test RMSE
+mlr_log_rmse <- sqrt(mean((test$tip_percent - mlr_log_pred)^2))
+
+# Test MAE
+mlr_log_mae <- mean(abs(test$tip_percent - mlr_log_pred))
+
+mlr_log_rmse
+mlr_log_mae
+
+```
+
