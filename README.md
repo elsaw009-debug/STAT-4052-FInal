@@ -4,7 +4,7 @@ Elliot Fergle, Emma Feng, Brody Schaffner, & Minah Elsawy
 
  Multiple Linear Regression, GAM, & Random Forest
 
-# Main Title (H1) Introduction
+# Introduction
 
 For our final paper, our group has chosen to analyze a restaurant tipping dataset to see what the best predictors are for tipping percentage. To do this, we utilize a random forest model for our non-parametric model, as well as multiple linear regression and GAM as the other models being used for this study.
 
