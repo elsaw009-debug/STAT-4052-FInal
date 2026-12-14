@@ -70,6 +70,13 @@ While none of the GAM tests outperformed the other methods in this paper in pred
 
 
 
+# Multiple Linear Regression
+
+When analyzing our multiple linear regression, we got a CV and Test RSME of 6.3% and 4.38%, as well as an MAE of 3.56%. While this method is not particularly advanced, it performed very strongly, providing the best Test RSME score out of any test.
+
+Interpretation wise, like all of the models it identified that total bill was significantly contributing to the model, but did not identify any other variables that strongly affected the response variable. With only a .1464 for an adjusted R2 value, there is still a fair amount of underfitting with this model. So while its prediction was strong, and a contender for the best predictive model, its simplicity makes any interpretation beyond anything other than the total bill variable to be limited.
+
+
 
 
 
