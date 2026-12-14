@@ -1,0 +1,358 @@
+---
+title: "STAT 4052 GAM Final Code"
+author: "Brody"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(mgcv)
+
+readfile <- read.csv("C:\\Users\\brody\\Downloads\\tip.csv")
+
+readfile$sex <- as.factor(readfile$sex)
+readfile$smoker <- as.factor(readfile$smoker)
+readfile$day <- as.factor(readfile$day)
+readfile$time <- as.factor(readfile$time)
+
+readfile$tip_percent <- readfile$tip / readfile$total_bill
+
+# Remove incomplete observations for variables used in models
+model_vars <- c(
+  "tip", "total_bill", "sex", "smoker",
+  "day", "time", "size"
+)
+
+readfile <- readfile[
+  complete.cases(readfile[, model_vars]), ]
+
+# Check dataset
+str(readfile)
+summary(readfile)
+```
+
+
+
+
+```{r}
+# ============================================================
+# SECTION 2: CREATE 80/20 TRAIN-TEST SPLIT
+# ============================================================
+
+# Keep your original seed
+set.seed(5533)
+
+train_index <- sample(
+  seq_len(nrow(readfile)),
+  size = floor(0.8 * nrow(readfile))
+)
+
+train_data <- readfile[train_index, ]
+test_data <- readfile[-train_index, ]
+
+# Check sizes
+nrow(train_data)
+nrow(test_data)
+
+
+# ============================================================
+# SECTION 3: FIT YOUR FOUR MODELS
+# ============================================================
+
+# All models use the SAME training data.
+# REML controls smoothness during model fitting.
+
+
+# MODEL 1: Linear model
+mod_lm_pct <- gam(
+  tip_percent ~ total_bill + sex + smoker +
+    day + time + size,
+  data = train_data,
+  method = "REML"
+)
+
+# MODEL 2: Full GAM, smoothing total_bill
+mod_slm_pct <- gam(
+  tip_percent ~ s(total_bill) +
+    sex + smoker + day + time + size,
+  data = train_data,
+  method = "REML"
+)
+
+# MODEL 3: Complex GAM with interactions
+bmod_slm_pct <- gam(
+  tip_percent ~ s(total_bill) +
+    s(total_bill, by = size) +
+    s(total_bill, by = day) +
+    s(total_bill, by = sex) +
+    s(total_bill, by = smoker) +
+    sex + smoker + day + size,
+  data = train_data,
+  method = "REML"
+)
+
+# MODEL 4: Experimental GAM
+tmod_slm_pct <- gam(
+  tip_percent ~ s(total_bill) +
+    s(total_bill, by = size) +
+    smoker + sex + day + size,
+  data = train_data,
+  method = "REML"
+)
+
+# MODEL 5: Simple GAM
+simple_gam_pct <- gam(
+  tip_percent ~ s(total_bill),
+  data = train_data,
+  method = "REML"
+)
+
+```
+
+
+```{r}
+# Store fitted models
+models_pct <- list(
+  "Linear Model" = mod_lm_pct,
+  "Full GAM" = mod_slm_pct,
+  "Best GAM" = bmod_slm_pct,
+  "Simple GAM" = simple_gam_pct
+)
+
+# Calculate training RMSE for each model
+train_rmse_pct <- sapply(
+  models_pct,
+  function(model) {
+
+    predictions <- predict(
+      model,
+      newdata = train_data,
+      type = "response"
+    )
+
+    rmse_pct(train_data$tip_percent, predictions)
+  }
+)
+
+
+# ============================================================
+# SECTION 5: CREATE FIVE CROSS-VALIDATION FOLDS
+# ============================================================
+
+set.seed(5533)
+
+K <- 5
+
+folds_pct <- sample(
+  rep(1:K, length.out = nrow(train_data))
+)
+
+
+# ============================================================
+# SECTION 6: CROSS-VALIDATION FUNCTION
+# ============================================================
+
+cv_rmse_pct <- function(model_formula, data, folds) {
+
+  predictions <- rep(NA_real_, nrow(data))
+
+  for (i in sort(unique(folds))) {
+
+    # Split training data into fold-training and validation
+    cv_train <- data[folds != i, , drop = FALSE]
+    cv_valid <- data[folds == i, , drop = FALSE]
+
+    # Fit model using fold-training data
+    cv_model <- gam(
+      formula = model_formula,
+      data = cv_train,
+      method = "REML"
+    )
+
+    # Predict held-out observations
+    predictions[folds == i] <- predict(
+      cv_model,
+      newdata = cv_valid,
+      type = "response"
+    )
+  }
+
+  # Calculate RMSE across all validation predictions
+  rmse_pct(data$tip_percent, predictions)
+}
+
+
+# ============================================================
+# SECTION 7: CROSS-VALIDATE ALL FIVE MODELS
+# ============================================================
+
+cv_results_pct <- sapply(
+  models_pct,
+  function(model) {
+
+    cv_rmse_pct(
+      model_formula = formula(model),
+      data = train_data,
+      folds = folds_pct
+    )
+  }
+)
+
+# ============================================================
+# SECTION 7B: CALCULATE TEST RMSE AND MAE
+# ============================================================
+
+# Calculate Test RMSE
+test_rmse_pct <- sapply(
+  models_pct,
+  function(model) {
+
+    predictions <- predict(
+      model,
+      newdata = test_data,
+      type = "response"
+    )
+
+    rmse_pct(test_data$tip_percent, predictions)
+  }
+)
+
+# Calculate Test MAE
+test_mae_pct <- sapply(
+  models_pct,
+  function(model) {
+
+    predictions <- predict(
+      model,
+      newdata = test_data,
+      type = "response"
+    )
+
+    mean(abs(test_data$tip_percent - predictions))
+  }
+)
+# ============================================================
+# SECTION 8: MODEL COMPARISON TABLE
+# ============================================================
+
+RMSE_comparison_pct <- data.frame(
+
+  Model = names(models_pct),
+
+  Test_RMSE = as.numeric(test_rmse_pct),
+
+  Test_MAE = as.numeric(test_mae_pct),
+
+  CV_RMSE = as.numeric(cv_results_pct),
+
+  AIC = sapply(models_pct, AIC),
+
+  Adjusted_R2 = sapply(
+    models_pct,
+    function(model) summary(model)$r.sq
+  ),
+
+  Deviance_Explained = sapply(
+    models_pct,
+    function(model) summary(model)$dev.expl * 100
+  )
+)
+
+# Sort by lowest cross-validation RMSE
+RMSE_comparison_pct <- RMSE_comparison_pct[
+  order(RMSE_comparison_pct$CV_RMSE), ]
+
+# Convert error metrics to percentage points
+RMSE_comparison_pct$Test_RMSE <-
+  RMSE_comparison_pct$Test_RMSE * 100
+
+RMSE_comparison_pct$Test_MAE <-
+  RMSE_comparison_pct$Test_MAE * 100
+
+RMSE_comparison_pct$CV_RMSE <-
+  RMSE_comparison_pct$CV_RMSE * 100
+
+# Rename columns to show units
+names(RMSE_comparison_pct)[
+  names(RMSE_comparison_pct) == "Test_RMSE"
+] <- "Test_RMSE_pp"
+
+names(RMSE_comparison_pct)[
+  names(RMSE_comparison_pct) == "Test_MAE"
+] <- "Test_MAE_pp"
+
+names(RMSE_comparison_pct)[
+  names(RMSE_comparison_pct) == "CV_RMSE"
+] <- "CV_RMSE_pp"
+
+# Round numerical values to 4 decimal places
+RMSE_comparison_pct[, -1] <- round(
+  RMSE_comparison_pct[, -1], 4
+)
+
+# Display comparison table
+print(RMSE_comparison_pct, row.names = FALSE)
+# ============================================================
+# SECTION 9: SELECT BEST MODEL USING CV RMSE
+# ============================================================
+
+best_model_pct_name <- RMSE_comparison_pct$Model[1]
+
+best_model_pct_name
+
+# Select corresponding fitted model
+final_model_pct <- models_pct[[best_model_pct_name]]
+
+summary(final_model_pct)
+
+
+# ============================================================
+# SECTION 10: FINAL TEST RMSE
+# ============================================================
+
+# Only evaluate the selected model on the test dataset
+
+final_predictions_pct <- predict(
+  final_model_pct,
+  newdata = test_data,
+  type = "response"
+)
+
+final_RMSE_test_pct <- rmse_pct(
+  test_data$tip_percent,
+  final_predictions_pct
+)
+
+cat("Selected Model:", best_model_pct_name, "\n")
+cat("Final Test RMSE:",
+    round(final_RMSE_test_pct, 4), "\n")
+
+# Express RMSE in percentage points
+cat("Test RMSE in percentage points:",
+    round(final_RMSE_test_pct * 100, 2), "\n")
+```
+```{r}
+plot(simple_gam_pct)
+plot(mod_lm_pct,
+  pages = 6,
+  shade = TRUE,
+  all.terms = TRUE
+)
+```
+Tip~total_bill
+```{r}
+mod_simp = gam(tip ~s(total_bill), data = train_data)
+summary(mod_simp)
+plot(mod_simp, all.terms = TRUE, pages = 1)
+gam.check(mod_simp)
+AIC(mod_simp)
+```
+```
+
+
+
+
