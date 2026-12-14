@@ -40,6 +40,8 @@ Multiple Linear Regression is a statistical modeling technique used to examine t
 # Random Forest
 When computing the random forest model, it ended up being our strongest predicting model yielding a  Test MAE of 3.32% and a RSME of 4.24%. A percentage difference within tipping level can greatly affect what a worker could take home at the end of the day, so it's worth noting the difference between those analysis scores. Its cross-validated RSME was 6.62%.
 
+<img width="585" height="257" alt="Screenshot 2026-12-13 at 11 50 45 PM" src="https://github.com/user-attachments/assets/8f27fe62-42ab-4dd0-8573-99a8d1f08e4d" />
+
 
 Both variable importance plots mark total_bill as the most important variable in both reducing node impurities and how much it contributes to the model. While no other variables stand out as much in the Increase to Node Purity graph, the Day variable stands out more than the other remaining variables in the percentage increase to MSE graph, implying it had more importance in this mode than the remaining variables.
 
