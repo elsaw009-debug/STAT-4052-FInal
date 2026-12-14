@@ -14,32 +14,30 @@ We aim to use these models to accurately predict tip proportion. These insights 
 
 Beyond prediction, these models can also be used for interpreting this data. Through this analysis we can use these models to see which variables are the most important and how they impact how the model performs.
 
-=======================================================================
-Methods
+
+# Methods
 
 The dataset being utilized has 244 observations and 7 variables: Tip, Total Bill, Gender, Smoker, Size,  Day, Time. To generate tip percentage, a seventh variable was made for each observation, tip_percent. It was created by taking the tip variable and dividing it by the same observation Total Bill variable. Tip was then omitted from the model.
 
-======================================================================
 
-Random Forest
+# Random Forest
 
 Random Forest is a machine learning algorithm that combines the output of multiple independent decision trees, a “forest”, in order to make a prediction. We utilized this to fulfill our non-parametric model requirement, intending to predict potential tip percentage by determining the most relevant predictor variable. 
 
-Generalized Additive Model (GAM
+# Generalized Additive Model (GAM
 
 Generalized Additive Model (GAM) is a generalized linear model in which the linear response variable depends linearly on unknown smooth functions of some predictor variable. Interest focuses on inference about these smooth functions
 
-Multiple Linear Regression
+# Multiple Linear Regression
 
 Multiple Linear Regression is a statistical modeling technique used to examine the linear relationship between a response variable and two or more predictor variables. Coefficients are estimated by minimizing the sum of squared differences between the observed and predicted response variables. 
 
-==============================================================
 
-Result 
-
+# Result 
 
 
-Random Forest
+
+# Random Forest
 When computing the random forest model, it ended up being our strongest predicting model yielding a  Test MAE of 3.32% and a RSME of 4.24%. A percentage difference within tipping level can greatly affect what a worker could take home at the end of the day, so it's worth noting the difference between those analysis scores. Its cross-validated RSME was 6.62%.
 
 
