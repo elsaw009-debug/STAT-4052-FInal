@@ -26,7 +26,7 @@ Random Forest is a machine learning algorithm that combines the output of multip
 
 # Generalized Additive Model (GAM
 
-Generalized Additive Model (GAM) is a generalized linear model in which the linear response variable depends linearly on unknown smooth functions of some predictor variable. Interest focuses on inference about these smooth functions
+Generalized Additive Model (GAM) is a generalized linear model in which the linear response variable depends linearly on unknown smooth functions of some predictor variable. Interest focuses on inference about these smooth functions.
 
 # Multiple Linear Regression
 
@@ -34,6 +34,11 @@ Multiple Linear Regression is a statistical modeling technique used to examine t
 
 
 # Result 
+
+Across the board, all the models found the total bill to be the best indicator for both tip size and tip percentage. We found that a larger bill was a good indicator for a larger tip, but a smaller tip percentage. This was true against all three models. 
+
+Interestingly, all models provided  similar results. Some metrics we pulled from each of the models were only different by less than a hundredth of a percent. The simple GAM model we used had the best cross-validated RSME, and Random Forest gave the best Test RSME and MAE.
+ <img width="629" height="234" alt="Screenshot 2026-12-14 at 5 25 04 PM" src="https://github.com/user-attachments/assets/434343b9-78b4-4a62-a49c-abfc7e43c516" />
 
 
 
@@ -77,6 +82,18 @@ When analyzing our multiple linear regression, we got a CV and Test RSME of 6.3%
 Interpretation wise, like all of the models it identified that total bill was significantly contributing to the model, but did not identify any other variables that strongly affected the response variable. With only a .1464 for an adjusted R2 value, there is still a fair amount of underfitting with this model. So while its prediction was strong, and a contender for the best predictive model, its simplicity makes any interpretation beyond anything other than the total bill variable to be limited.
 
 
+
+# Discussion
+
+The goal of this study was to predict tip percentage and understand the  factors that influence customers’ tipping behavior. Although the three models used different statistical methods, they all suggested that total bill was an important predictor of tip percentage. In general, customers with higher bills tended to tip a low percentage, which is consistent with previous findings (Green et al., 2003). One possible explanation is that customers may have a typical tip amount in mind and may not increase it proportionally as the bill increases. The other predictors showed weaker relationships with tip percentage compared to total bill.
+
+Although random forest performed the best on the test set, the differences in prediction errors between the three models were relatively small. This suggests that more flexible models may not always lead to  better predictions. Multiple linear regression is still a good choice because it provides similar predictive results, and its coefficients are easier to interpret. However, total bill was the only significant predictor in this model.  GAM, on the other hand, explained more of the deviance by treating total bill as a non-linear variable. It also helps us explore possible interactions with other variables. Therefore, the choice of model depends on whether we are more interested in prediction or understanding the relationship between variables.
+
+One interesting finding is that all three models had higher CV RMSE than test RMSE. This may be partly due to the small sample size. In our 5-fold cross-validation, each model was trained on 156 observations, and validated on only 39 observations, while the final model was trained on all 195 observations. Cross-validation may overestimate the prediction error because fewer observations are used to train the model in each fold (James et al., 2023). In addition, with a small sample size, extreme observations in different folds may have a large impact on RMSE. 
+
+# Conclusion 
+
+Utimality after choosing Random Forest model for our non parametric model, as well as Multiple Linear regression and the Generative Additive Model for the other being used for our study on the the restaurant tipping data set. Using these models to accurately predict tip proportions. We found that total bill is the best indicator for both tip size and tip percentage. With Random Forest yielding a test RSME of 4.23% and Test MAE 3.34%, GAM yielding a Test RSME  of 4.39% and Test MAE of 3.57%, Multiple Linear Regression yieleding a Test RSME 4.38% and a Test MAE of 3.56%. This makes Random forest the strongest predictor in the study and the weakest being GAM. However, GAM was our strongest predictor in CV RSME at a 6.28%, Random Forest was  6.62% and Multiple Linear Regression was 6.30%. Making GAM model having the best cross-validated RSME, and Random Forest giving the best Test RSME and MAE. Overall, making Random Forest the strongest predictor out of the three models to predict top proportions.
 
 
 
