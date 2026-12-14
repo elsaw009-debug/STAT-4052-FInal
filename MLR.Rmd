@@ -18,7 +18,7 @@ tips$day= as.factor(tips$day)
 tips$time= as.factor(tips$time)
 str(tips)
 summary(tips)
-set.seed(5533)
+set.seed(1234)
 
 n = nrow(tips)
 trainIndex = sample(1:n, size = floor(0.8*n))
