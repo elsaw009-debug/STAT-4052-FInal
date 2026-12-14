@@ -44,7 +44,7 @@ summary(readfile)
 # ============================================================
 
 # Keep your original seed
-set.seed(5533)
+set.seed(1234)
 
 train_index <- sample(
   seq_len(nrow(readfile)),
