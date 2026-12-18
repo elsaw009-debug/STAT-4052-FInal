@@ -12,7 +12,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ```{r}
 library(mgcv)
 
-readfile <- read.csv("C:\\Users\\brody\\Downloads\\tip.csv")
+readfile <- read.csv("tip.csv")
 
 readfile$sex <- as.factor(readfile$sex)
 readfile$smoker <- as.factor(readfile$smoker)
