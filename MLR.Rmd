@@ -6,7 +6,7 @@ output: html_document
 ---
 
 ```{r}
-tips=read.csv("/Users/fengliwen/Desktop/tip.csv")
+tips=read.csv("tip.csv")
 head(tips)
 summary(tips)
 colSums(is.na(tips))
