@@ -51,7 +51,7 @@ par(mfrow = c(2, 2))
 plot(mlr_log)
 par(mfrow = c(1, 1))
 # 5-fold cv
-set.seed(5533)
+set.seed(1234)
 
 K = 5
 folds =sample(rep(1:K, length.out = nrow(train)))
